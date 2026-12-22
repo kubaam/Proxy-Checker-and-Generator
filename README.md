@@ -1,292 +1,87 @@
+# Proxy Checker and Generator
 
-# 🔥 Proxy Checker and Generator 🚀
+A Python desktop app that tests lists of HTTP and HTTPS proxies in parallel and saves the ones that work. It can also generate random addresses to test.
 
-> **A multithreaded Python Proxy Checker and Generator** featuring **strict IP matching**, **geolocation fallback**, **UTF-8-safe handling**, and an **instant stop** function that truly halts all background tasks in real time.
+[![License](https://img.shields.io/github/license/kubaam/Proxy-Checker-and-Generator)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/kubaam/Proxy-Checker-and-Generator)](https://github.com/kubaam/Proxy-Checker-and-Generator/stargazers)
+[![Last commit](https://img.shields.io/github/last-commit/kubaam/Proxy-Checker-and-Generator)](https://github.com/kubaam/Proxy-Checker-and-Generator/commits/main)
 
-[![Python](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](https://www.python.org/)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+> **SOCKS4 and SOCKS5 checks do not work yet.** The checkboxes exist, but the test request does not go through the SOCKS proxy. See [Known issues](#known-issues).
 
----
+## Quick start
 
-## ✨ Overview
+You need Python 3.9 or newer with `tkinter` (included in the python.org installers; on Debian/Ubuntu run `sudo apt-get install python3-tk`).
 
-This **Proxy Checker and Generator** is a **multithreaded** Python application that combines:
-- **Proxy Generation**: Random public IPv4 generation with appropriate proxy ports.
-- **Proxy Checking**: Ensures proxies are valid with **strict IP matching** and multiple test endpoints.
-- **Geolocation Fallback**: Uses multiple APIs (ip-api.com, geojs.io, ipwhois.io, ipapi.co) for reliable IP location.
-- **UTF-8 Safe**: Avoids `utf-8` codec errors during file operations by ignoring invalid bytes.
-- **Immediate Stop**: Truly halts proxy generation and validation instantly—no lingering background processes.
-- **Multi-Protocol Support**: Validates `HTTP`, `HTTPS`, `SOCKS4`, and `SOCKS5` proxies.
-- **Customizable Settings**: Adjust retries, concurrency, timeouts, and more.
+```bash
+git clone https://github.com/kubaam/Proxy-Checker-and-Generator.git
+cd Proxy-Checker-and-Generator
+pip install requests
+python main.py
+```
 
----
+`requests` is the only package the code needs. `requirements.txt` also lists packages that are not used, and one of them (`winloop`) is for Windows only.
 
-## 🎉 Features
+## Check your own list
 
-1. **Strict IP Validation**  
-   Proxies are marked **valid** only if the target test service sees the proxy's IP.  
-   ➡️ Eliminates false positives for **SEO-friendly proxy validation**.
+1. Create a text file with one proxy per line, including the protocol:
 
-2. **Proxy Generator**  
-   Generates random IPv4 addresses within realistic public ranges, appending commonly used proxy ports.
-
-3. **Immediate Stop Functionality**  
-   The **Stop** button halts all generation and validation tasks instantly.  
-   ➡️ No more lingering logs or tasks in the background.
-
-4. **Geolocation Fallback**  
-   Utilizes multiple APIs for reliable IP geolocation, automatically switching to the next API if rate-limited.
-
-5. **UTF-8 Safe File Handling**  
-   Validated proxies are saved to files without causing codec errors—ensures smooth analytics workflows.
-
-6. **Modern, Simple GUI**  
-   - Clear **tabs** for **Checker**, **Generator**, **Settings**, and **About**.
-   - Real-time **logs** and **progress updates**.
-   - Clean, dark-themed interface for a polished look.
-
-7. **Advanced Customization**  
-   - Configurable retries (set 0 for single attempt).  
-   - Adjustable concurrency and timeout per check.  
-   - Proxy protocols toggled with a single click.
-
-8. **Export Options**  
-   Save valid proxies to text, CSV, or JSON—or copy to clipboard directly.
-
----
-
-
-## 🛠️ Installation
-
-1. **Clone** or **Download** this repository:
-   ```bash
-   git clone https://github.com/kubaam/Proxy-Checker-and-Generator.git
-   cd Proxy-Checker-and-Generator.git
+   ```text
+   http://203.0.113.10:8080
+   https://203.0.113.11:443
    ```
 
-2. **Install Dependencies**:
-   ```bash
-   pip install -r requirements.txt
-   ```
-   Ensure Python 3.9+ is installed.
+2. Tick the protocols you want. Lines with other protocols are skipped when the file loads.
+3. Click **Load**, pick the file, then click **Start**.
+4. Click **Stop** when you are done. By default the list is checked again and again; turn off **Continuous Mode** in **Settings** for a single pass.
 
-3. **Run the Application**:
-   ```bash
-   python main.py
-   ```
+Lines without `protocol://`, with a hostname, or with a username and password are skipped.
 
----
+## Generate random addresses
 
-## ⚙️ Usage
+Click **Start** without loading a list. The app tests random IPv4 addresses on common proxy ports, 50 per batch.
 
-1. **Generate Proxies**:  
-   Select protocols (`HTTP`, `HTTPS`, `SOCKS4`, `SOCKS5`) and click **Start**. The app will generate and check proxies simultaneously.
+Almost none of these will be working proxies. The addresses are not filtered, so private and reserved ranges appear too. This mode also sends traffic to machines you do not own, which your provider or local law may not allow. Use a list you have permission to test when you can.
 
-2. **Load Proxy List**:  
-   Load a list of proxies from a file to validate existing proxies. Format:  
-   ```
-   protocol://IP:Port
-   ```
+## Output
 
-3. **Settings**:  
-   Adjust retries, timeout, concurrency, and other preferences in the **Settings** tab.
+| Where | Content |
+| --- | --- |
+| `validated_proxies/valid_proxies.txt` | Every valid proxy, added automatically as `protocol://ip:port` |
+| **Save Results** button | One file per protocol, such as `http.txt`, with `ip:port` lines |
+| `proxy_checker.log` | Details of each attempt, up to 5 MB per file with 3 backups |
 
-4. **Export Results**:  
-   Save validated proxies to:
-   - `.txt`: Simple IP:Port format.
-   - `.csv`: Includes status, geolocation, and response time.
-   - `.json`: Full structured data.
+## Settings
 
----
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| Retries | `0` | Number of attempts; `0` and `1` both mean one |
+| Timeout (s) | `10` | Time limit for each request |
+| Concurrency | `20` | Proxies checked at the same time |
+| Enable Geolocation | on | Looks up city, country, provider and time zone of valid proxies |
+| Continuous Mode | on | Repeats a loaded list until you stop it |
+| SSL Verify | off | Checks TLS certificates (on the **Checker** tab) |
 
-## ⚡ Key Benefits for SEO
+Settings last until you close the app.
 
-- **Accurate Proxy Validation**: Ensures only working, reliable proxies pass validation.  
-- **High Throughput**: Multithreaded design handles large lists effortlessly.  
-- **Geolocation Fallback**: Reliable for regional proxy needs.  
-- **Immediate Stop**: Total control over ongoing processes.
+## How it works
 
----
+At startup the app asks httpbin.org for your public IP. For each proxy it then requests your visible IP from httpbin.org and ipinfo.io. A proxy is valid if the reply contains an IP that differs from yours. Locations come from ip-api.com, with geojs.io, ipwhois.app and ipapi.co as fallbacks when a request fails.
 
-## 🤝 Contributions
+The code also has a strict mode, where the reply must match the proxy's own IP. It is off and has no switch in the window; set `"strict_ip": True` in `ProxyCheckerGUI.__init__` to use it.
 
-We welcome improvements, bug fixes, or feature requests!  
+## Known issues
 
-1. Fork this repository.  
-2. Create a new branch (`feature/amazing-feature`).  
-3. Commit your changes.  
-4. Open a pull request.
+- SOCKS4 and SOCKS5 proxies are tested over your direct connection, so they normally show as invalid.
+- If the startup IP lookup fails, the app cannot recognize your own address and can mark dead proxies as valid. If the log says `Failed to get client IP`, restart before you trust any results.
+- **Stop** cancels waiting checks at once. Requests already running finish or time out in the background.
+- With **SSL Verify** off, certificates are not checked. Do not send passwords through a proxy you do not trust.
 
----
+## Contributing
 
-## 📜 License
+[Issues](https://github.com/kubaam/Proxy-Checker-and-Generator/issues) and pull requests are welcome.
 
-Licensed under the **MIT License**. See [LICENSE](LICENSE) for details.
+If the tool is useful to you, you can support it through [PayPal](https://paypal.me/JakubAmbrus).
 
----
+## License
 
-## **Support and Contributions** 🤝  
-
-Feel free to contribute or report bugs via GitHub. Pull requests are welcome!  
-If you appreciate this tool, you can support its development by donating here:  
-[**PayPal - Jakub Ambrus**](https://paypal.me/JakubAmbrus)  
-
----
-
-## **Happy Proxy Checking & Generating!** 🌐
-
-<!--
-- Proxy Checker and Generator
-- Multithreaded Proxy Checker Python
-- Python Proxy Generator
-- IP Matching Proxy Tool
-- Geolocation Proxy Checker
-- UTF-8 Safe Proxy Handler
-- Real-Time Proxy Task Stopper
-- Python Proxy Validation Tool
-- Proxy Checker with Instant Stop
-- Python Proxy Management Tool
-- Advanced Proxy Checker Python
-- Proxy Checker with Geolocation Fallback
-- Python Proxy Tool with IP Matching
-- Multithreaded Proxy Validator
-- Python Proxy Utility with UTF-8 Handling
-- Proxy Checker with Real-Time Stop Function
-- Python Proxy Testing Tool
-- Proxy Generator with IP Matching
-- Python Proxy Checker with Geolocation Support
-- Proxy Management Tool with Instant Stop
-- Python Proxy Validator with UTF-8 Safety
-- Multithreaded Proxy Testing Python
-- Proxy Checker with Strict IP Matching
-- Python Proxy Tool with Geolocation Fallback
-- Advanced Proxy Generator Python
-- Proxy Checker with UTF-8 Safe Handling
-- Python Proxy Validator with Instant Stop
-- Multithreaded Proxy Management Tool
-- Proxy Checker with Real-Time Task Halting
-- Python Proxy Generator with IP Matching
-- Proxy Checker with Geolocation Support
-- Python Proxy Tool with Instant Stop Function
-- Multithreaded Proxy Validator with UTF-8 Handling
-- Proxy Checker with Strict IP Matching Python
-- Python Proxy Management Tool with Geolocation Fallback
-- Advanced Proxy Testing Tool Python
-- Proxy Checker with UTF-8 Safe Handling Python
-- Python Proxy Validator with Real-Time Stop
-- Multithreaded Proxy Generator with IP Matching
-- Proxy Checker with Geolocation Fallback Python
-- Python Proxy Tool with Real-Time Task Halting
-- Proxy Validator with UTF-8 Safe Handling
-- Proxy Checker with Instant Stop Function Python
-- Python Proxy Management Tool with IP Matching
-- Multithreaded Proxy Testing Tool with Geolocation Support
-- Proxy Checker with Real-Time Task Halting Python
-- Python Proxy Generator with UTF-8 Safe Handling
-- Proxy Validator with Instant Stop Function
-- Proxy Checker with Geolocation Support Python
-- Python Proxy Tool with Strict IP Matching
-- Multithreaded Proxy Management Tool with UTF-8 Handling
-- Proxy Checker with Real-Time Stop Function Python
-- Python Proxy Validator with Geolocation Fallback
-- Proxy Generator with Instant Stop Function
-- Proxy Checker with UTF-8 Safe Handling Python
-- Python Proxy Tool with Real-Time Task Halting
-- Multithreaded Proxy Validator with Geolocation Support
-- Proxy Checker with Instant Stop Function Python
-- Python Proxy Management Tool with UTF-8 Handling
-- Proxy Generator with Real-Time Task Halting
-- Proxy Checker with Geolocation Fallback Python
-- Python Proxy Tool with Instant Stop Function
-- Multithreaded Proxy Testing Tool with UTF-8 Safe Handling
-- Proxy Checker with Real-Time Task Halting Python
-- Python Proxy Validator with Instant Stop Function
-- Proxy Generator with Geolocation Support
-- Proxy Checker with UTF-8 Safe Handling Python
-- Python Proxy Tool with Real-Time Stop Function
-- Multithreaded Proxy Management Tool with Geolocation Fallback
-- Proxy Checker with Instant Stop Function Python
-- Python Proxy Validator with UTF-8 Safe Handling
-- Proxy Generator with Real-Time Task Halting
-- Proxy Checker with Geolocation Support Python
-- Python Proxy Tool with Instant Stop Function
-- Multithreaded Proxy Validator with Geolocation Fallback
-- Proxy Checker with Real-Time Task Halting Python
-- Python Proxy Management Tool with Instant Stop Function
-- Proxy Generator with UTF-8 Safe Handling
-- Proxy Checker with Geolocation Fallback Python
-- Python Proxy Tool with Real-Time Stop Function
-- Multithreaded Proxy Testing Tool with Instant Stop Function
-- Proxy Checker with Real-Time Task Halting Python
-- Python Proxy Validator with Geolocation Support
-- Proxy Generator with Instant Stop Function
-- Proxy Checker with UTF-8 Safe Handling Python
-- Python Proxy Tool with Real-Time Task Halting
-- Multithreaded Proxy Management Tool with Geolocation Support
-- Proxy Checker with Instant Stop Function Python
-- Python Proxy Validator with UTF-8 Safe Handling
-- Proxy Generator with Real-Time Stop Function
-- Proxy Checker with Geolocation Support Python
-- Python Proxy Tool with Instant Stop Function
-- Multithreaded Proxy Validator with Instant Stop Function
-- Proxy Checker with Real-Time Task Halting Python
-- Python Proxy Management Tool with Geolocation Fallback
-- Proxy Generator with UTF-8 Safe Handling
-- Proxy Checker with Geolocation Fallback Python
-- Python Proxy Tool with Real-Time Stop Function
-- Multithreaded Proxy Testing Tool with Geolocation Support
-- Proxy Checker with Real-Time Task Halting Python
-- Python Proxy Validator with Instant Stop Function
-- Proxy Generator with Geolocation Support
-- Proxy Checker with UTF-8 Safe Handling Python
-- Python Proxy Tool with Real-Time Task Halting
-- Multithreaded Proxy Management Tool with Instant Stop Function
-- Proxy Checker with Instant Stop Function Python
-- Python Proxy Validator with Geolocation Fallback
-- Proxy Generator with Real-Time Task Halting
-- Proxy Checker with Geolocation Support Python
-- Python Proxy Tool with Instant Stop Function
-- Multithreaded Proxy Validator with UTF-8 Safe Handling
-- Proxy Checker with Real-Time Task Halting Python
-- Python Proxy Management Tool with Geolocation Support
-- Proxy Generator with Instant Stop Function
-- Proxy Checker with UTF-8 Safe Handling Python
-- Python Proxy Tool with Real-Time Stop Function
-- Multithreaded Proxy Testing Tool with Geolocation Fallback
-- Proxy Checker with Instant Stop Function Python
-- Python Proxy Validator with UTF-8 Safe Handling
-- Proxy Generator with Real-Time Task Halting
-- Proxy Checker with Geolocation Support Python
-- Python Proxy Tool with Instant Stop Function
-- Multithreaded Proxy Management Tool with Geolocation Fallback
-- Proxy Checker with Real-Time Task Halting Python
-- Python Proxy Validator with Instant Stop Function
-- Proxy Generator with UTF-8 Safe Handling
-- Proxy Checker with Geolocation Fallback Python
-- Python Proxy Tool with Real-Time Stop Function
-- Multithreaded Proxy Validator with Geolocation Support
-- Proxy Checker with Instant Stop Function Python
-- Python Proxy Management Tool with UTF-8 Safe Handling
-- Proxy Generator with Real-Time Task Halting
-- Proxy Checker with Geolocation Support Python
-- Python Proxy Tool with Instant Stop Function
-- Multithreaded Proxy Testing Tool with Instant Stop Function
-- Proxy Checker with Real-Time Task Halting Python
-- Python Proxy Validator with Geolocation Fallback
-- Proxy Generator with UTF-8 Safe Handling
-- Proxy Checker with Geolocation Fallback Python
-- Python Proxy Tool with Real-Time Stop Function
-- Multithreaded Proxy Management Tool with Geolocation Support
-- Proxy Checker with Instant Stop Function Python
-- Python Proxy Validator with UTF-8 Safe Handling
-- Proxy Generator with Real-Time Task Halting
-- Proxy Checker with Geolocation Support Python
-- Python Proxy Tool with Instant Stop Function
-- Multithreaded Proxy Validator with Instant Stop Function
-- Proxy Checker with Real-Time Task Halting Python
-- Python Proxy Management Tool with Geolocation Fallback
-- Proxy Generator with UTF-8 Safe Handling
--
-::contentReference[oaicite:0]{index=0}
- 
-
+[MIT](LICENSE)
