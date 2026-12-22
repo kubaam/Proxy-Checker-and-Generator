@@ -233,7 +233,8 @@ class ProxyChecker:
                 try:
                     headers = {'User-Agent': random.choice(self.user_agents)}
                     start_time = time.time()
-                    resp = session.get(url, proxies={protocol: proxy},
+                    # Keys are the scheme of the target URL. A missing key would send the request directly.
+                    resp = session.get(url, proxies={"http": proxy, "https": proxy},
                                        headers=headers, timeout=timeout)
                     elapsed = time.time() - start_time
 

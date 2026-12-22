@@ -1,12 +1,10 @@
 # Proxy Checker and Generator
 
-A Python desktop app that tests lists of HTTP and HTTPS proxies in parallel and saves the ones that work. It can also generate random addresses to test.
+A Python desktop app that tests lists of HTTP, HTTPS, SOCKS4 and SOCKS5 proxies in parallel and saves the ones that work. It can also generate random addresses to test.
 
 [![License](https://img.shields.io/github/license/kubaam/Proxy-Checker-and-Generator)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/kubaam/Proxy-Checker-and-Generator)](https://github.com/kubaam/Proxy-Checker-and-Generator/stargazers)
 [![Last commit](https://img.shields.io/github/last-commit/kubaam/Proxy-Checker-and-Generator)](https://github.com/kubaam/Proxy-Checker-and-Generator/commits/main)
-
-> **SOCKS4 and SOCKS5 checks do not work yet.** The checkboxes exist, but the test request does not go through the SOCKS proxy. See [Known issues](#known-issues).
 
 ## Quick start
 
@@ -15,11 +13,11 @@ You need Python 3.9 or newer with `tkinter` (included in the python.org installe
 ```bash
 git clone https://github.com/kubaam/Proxy-Checker-and-Generator.git
 cd Proxy-Checker-and-Generator
-pip install requests
+pip install -r requirements.txt
 python main.py
 ```
 
-`requests` is the only package the code needs. `requirements.txt` also lists packages that are not used, and one of them (`winloop`) is for Windows only.
+The only dependency is `requests` with its SOCKS extra.
 
 ## Check your own list
 
@@ -71,8 +69,7 @@ The code also has a strict mode, where the reply must match the proxy's own IP. 
 
 ## Known issues
 
-- SOCKS4 and SOCKS5 proxies are tested over your direct connection, so they normally show as invalid.
-- If the startup IP lookup fails, the app cannot recognize your own address and can mark dead proxies as valid. If the log says `Failed to get client IP`, restart before you trust any results.
+- If the startup IP lookup fails, the app cannot recognize your own address and can mark transparent proxies as valid. If the log says `Failed to get client IP`, restart before you trust any results.
 - **Stop** cancels waiting checks at once. Requests already running finish or time out in the background.
 - With **SSL Verify** off, certificates are not checked. Do not send passwords through a proxy you do not trust.
 
